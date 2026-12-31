@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crackiq-v1';
+const CACHE_NAME = 'crackiq-v2';
 const ASSETS = [
   './',
   './index.html',
