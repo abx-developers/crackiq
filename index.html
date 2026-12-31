@@ -1439,5 +1439,44 @@ $("bReset").onclick = async () => {
   }
 })();
 </script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const shareBtn = document.getElementById("shareAll");
+    if (!shareBtn) return;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "full ghost";
+    delBtn.id = "deleteAllBtn";
+    delBtn.textContent = "🗑️ Delete all uploaded data";
+    delBtn.style.cssText = "border:1px solid #ef4444;color:#ef4444;margin-top:8px;";
+
+    delBtn.onclick = function () {
+      const ok = confirm("Are you sure you want to delete all uploaded questions, CSV files, and data from CrackIQ?\n\n(You can export a backup first using 'Share full backup'.)");
+      if (!ok) return;
+
+      localStorage.clear();
+      sessionStorage.clear();
+
+      if (typeof db !== "undefined" && db) {
+        try { db.close(); } catch (e) {}
+      }
+      const req = indexedDB.deleteDatabase("prostuti_v1");
+
+      req.onsuccess = req.onerror = req.onblocked = function () {
+        if ("caches" in window) {
+          caches.keys().then(function (names) {
+            names.forEach(function (name) { caches.delete(name); });
+          });
+        }
+        alert("All data has been deleted successfully! Reloading CrackIQ.");
+        location.reload();
+      };
+    };
+
+    shareBtn.parentNode.insertBefore(delBtn, shareBtn.nextSibling);
+  });
+</script>
+
 </body>
 </html>
