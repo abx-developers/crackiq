@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="CrackIQ, a study app for competitive exams. Practice by subject and chapter, mock tests with timer and negative marking, wrong-question review, bookmarks, monthly reports, clock, countdown timer and stopwatch. Questions are in Bangla, the interface is in English.">
+<title>CrackIQ</title>
+<style>
+:root{--bg:#f2f5fb;--card:#fff;--tx:#1d2330;--pri:#1f4e9c;--ok:#2e9e4f;--bad:#c63c3c;--mut:#6b7280;--sel:#dbe6f7}
+:root[data-theme=dark]{--bg:#121822;--card:#1d2634;--tx:#e8edf5;--pri:#6c9ee8;--mut:#9aa6b8;--sel:#2b3a52}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--tx);padding-bottom:76px;font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+header b{flex:1;font-size:18px}
+#clock{font-size:12px;opacity:.9}
+main{max-width:620px;margin:auto;padding:10px}
+.card{background:var(--card);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.sec{display:none}.sec.on{display:block}
+button{font:inherit;font-size:15px;padding:10px 12px;margin:3px 2px;border:0;border-radius:9px;background:var(--pri);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.full{display:block;width:100%;text-align:left;margin:6px 0}
+button:disabled{opacity:.5}
+.opt{background:var(--sel);color:var(--tx);display:block;width:100%;text-align:left;margin:6px 0}
+.opt.sel{outline:2px solid var(--pri)}
+.opt.right{background:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad);color:#fff}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #0001}
+.qtext{font-size:1.1em;line-height:1.55}
+.big{font-size:44px;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:4px 0 calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 4px #0002;z-index:5}
+nav button{background:none;color:var(--tx);font-size:11px;margin:0;padding:6px 2px}
+nav button.on{color:var(--pri);font-weight:bold}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #0003;margin-top:8px}
+.bars div{flex:1;background:var(--pri);min-height:2px;border-radius:2px 2px 0 0}
+input,select{font:inherit;padding:6px;border-radius:6px;border:1px solid #0003;background:var(--card);color:var(--tx)}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/jpeg;base64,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" alt="CrackIQ logo" width="36" height="36" style="border-radius:50%;object-fit:cover">
+  <b>CrackIQ</b>
+  <span id="clock"></span>
+</header>
+
+<main>
+<section id="s-home" class="sec on">
+  <div class="card"><b>Daily goal &amp; streak</b><div id="goalTxt" class="mut"></div>
+    <div class="row"><input type="number" id="goalIn" min="1" style="width:110px"><button class="ghost" id="goalSave">Save goal</button></div></div>
+  <div class="card"><button class="full" id="bFlash">🃏 Flashcards (random)</button></div>
+  <div class="card"><b>Search questions</b><input id="srch" placeholder="Type a word, e.g. কোষ" style="width:100%;margin:6px 0"><div id="srchRes"></div></div>
+  <div class="card">
+    <div id="sumline" class="mut"></div>
+    <button class="full" id="bMix">🎲 Random Quiz (All Subjects)</button>
+    <button class="full ghost" id="bMixTest">📝 Mixed mock test</button>
+  </div>
+  <div id="subjList"></div>
+  <div class="card">
+    <b>Add questions</b>
+    <p class="mut">Upload a CSV. Columns: Question, A, B, C, D, Answer, Subject, Chapter</p>
+    <button class="full" id="bImp">📄 Upload CSV file</button>
+    <div id="impMsg" class="mut"></div>
+  </div>
+  <div class="card">
+    <button class="full ghost" id="bBak">💾 Download backup</button>
+    <button class="full ghost" id="bRes">♻️ Restore backup</button>
+    <button class="full ghost" id="bReset">🔄 Reset all questions</button>
+    <div id="bkMsg" class="mut"></div>
+  </div>
+</section>
+
+<section id="s-subj" class="sec">
+  <div class="card"><b id="subjTitle"></b>
+    <div><button id="sPrac">Practice</button><button id="sTest" class="ghost">Mock test</button></div>
+  </div>
+  <div class="card" id="chList"></div>
+</section>
+
+<section id="s-quiz" class="sec">
+  <div class="card">
+    <div id="subjPick" class="mut" style="margin-bottom:8px"></div>
+    <div id="qmeta" class="mut"></div>
+    <div id="tbox" class="mut"></div>
+    <p id="qtext" class="qtext"></p>
+    <div id="qextra"></div>
+    <div id="opts"></div>
+    <div id="qact"></div>
+    <button class="ghost" id="bmBtn">☆ Bookmark</button>
+    <div id="tools"></div>
+  </div>
+  <button class="full ghost" id="qBack">⬅️ Back to home</button>
+</section>
+
+<section id="s-tstart" class="sec">
+  <div class="card"><b>Mock test setup</b><p id="tsInfo" class="mut"></p><p id="tsErr" class="mut"></p>
+    <p>Preset:<br><select id="sPreset"><option value="">Custom</option><option value="ssc">SSC GD style (25 Q, 1 mark, 15 min, -0.25)</option><option value="rrb">RRB style (100 Q, 1 mark, 90 min, -0.33)</option><option value="quick">Quick (10 Q, 10 min)</option></select></p>
+    <p>Subjects:<br><span id="sSubs"></span></p>
+    <p>Questions per subject:<br><select id="sCount"><option>10</option><option>20</option><option selected>25</option><option>50</option><option>100</option><option value="custom">Custom</option></select>
+      <input type="number" id="sCountC" min="1" placeholder="e.g. 30" style="width:90px"></p>
+    <p>Marks per question:<br><select id="sMark"><option selected>1</option><option>2</option><option value="custom">Custom</option></select>
+      <input type="number" id="sMarkC" min="0.5" step="0.5" placeholder="e.g. 4" style="width:90px"></p>
+    <p id="minRow">Time (minutes):<br><select id="sMin"><option>5</option><option>10</option><option selected>15</option><option>30</option><option value="custom">Custom</option></select>
+      <input type="number" id="sMinC" min="1" placeholder="e.g. 45" style="width:90px"></p>
+    <p>Timing:<br><select id="sTiming"><option value="total">Total exam time (minutes above)</option><option value="perq">Time per question</option></select>
+      <span id="secRow"><br>Seconds per question: <input type="number" id="sSec" min="5" value="60" style="width:90px"></span></p>
+    <p>Negative marking (per wrong answer):<br><select id="sNeg"><option value="0">None</option><option value="0.25">0.25</option><option value="0.33">0.33</option><option value="0.5">0.50</option></select></p>
+    <button class="full" id="tOn">▶ Start exam</button>
+  </div>
+  <button class="full ghost" id="tBack">⬅️ Back</button>
+</section>
+
+<section id="s-res" class="sec">
+  <div class="card" id="resBody"></div>
+  <button class="full" id="rHome">⬅️ Back to home</button>
+</section>
+
+<section id="s-time" class="sec">
+  <div class="card"><div class="mut">Date and time</div><div id="bigClock" class="big"></div><div id="dateTxt" class="mut" style="text-align:center"></div></div>
+  <div class="card">
+    <b>Countdown timer</b>
+    <div class="big" id="cdDisp">00:00</div>
+    <p style="text-align:center">Minutes: <input type="number" id="cdMin" min="1" max="300" value="10" style="width:70px"></p>
+    <button id="cdStart">▶ Start</button><button class="ghost" id="cdPause">⏸ Pause</button><button class="ghost" id="cdReset">↺ Reset</button>
+  </div>
+  <div class="card">
+    <b>Stopwatch</b>
+    <div class="big" id="swDisp">00:00.0</div>
+    <button id="swStart">▶ Start</button><button class="ghost" id="swPause">⏸ Pause</button><button class="ghost" id="swLap">🏁 Lap</button><button class="ghost" id="swReset">↺ Reset</button>
+    <div id="laps" class="mut"></div>
+  </div>
+</section>
+
+<section id="s-stats" class="sec">
+  <div class="card"><b>Today</b><div id="today" class="mut"></div></div>
+  <div class="card"><b>Year left</b>
+    <div id="yearText" class="mut"></div>
+    <div id="yearBar" style="height:14px;border-radius:7px;overflow:hidden;display:flex;margin:8px 0"></div>
+    <div id="yearMonths" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;font-size:12px"></div>
+  </div>
+  <div class="card"><b>Calendar</b>
+    <div id="calHead" class="row"></div>
+    <div id="calGrid"></div>
+    <div id="calInfo" class="mut">Tap a date to see that day's result.</div>
+  </div>
+  <div class="card"><b>Mock test history</b><div id="mockHist"></div></div>
+  <div class="card"><b>Accuracy by subject</b><div id="subAcc"></div></div>
+  <div class="card"><b>Weak chapters (lowest accuracy)</b><div id="weakCh"></div></div>
+  <div class="card"><b>Study time &amp; questions</b>
+    <div id="chartTabs" style="margin:6px 0"><button data-m="month">Month</button><button data-m="year" class="ghost">Year</button></div>
+    <div class="mut"><span style="color:#2e7dd6">█</span> Study time &nbsp; <span style="color:#f59e0b">●—●</span> Questions answered</div>
+    <div id="combo" style="margin-top:8px"></div><div class="mut" style="margin-top:14px"><span style="color:#f59e0b">●—●</span> Questions answered (line graph)</div><div id="lineCombo"></div>
+    <div id="chartInfo" class="mut">Tap a bar or dot to see details.</div>
+    <div id="bars" style="display:none"></div><div id="barLbl" class="mut"></div>
+  </div>
+  <div class="card"><b>Personal Notes</b>
+    <input id="noteTitle" placeholder="Title (optional)" style="width:100%;margin:6px 0">
+    <textarea id="noteIn" rows="3" placeholder="Write a note..." style="width:100%;font:inherit;padding:8px;border-radius:6px;border:1px solid #0003;background:var(--card);color:var(--tx)"></textarea>
+    <button class="full" id="noteSave">💾 Save note</button><button class="ghost" id="noteCancel" style="display:none">Cancel edit</button>
+    <div id="noteList"></div>
+  </div>
+  <div id="chStats" style="display:none"></div>
+  <div class="card" id="totStats"></div>
+</section>
+
+<section id="s-wrong" class="sec">
+  <div class="card"><b>Wrong questions</b><div id="wrongCount" class="mut"></div>
+    <button class="full" id="wrongPractice">▶ Practice wrong questions</button></div>
+  <div id="wrongList"></div>
+</section>
+<section id="s-routine" class="sec">
+  <div id="alarmBox"></div>
+  <div class="card"><b>Today's routine</b><div class="mut" id="rtDate"></div><div id="rtDaily"></div>
+    <div class="row"><input type="time" id="rtTime"><input id="rtTxt" placeholder="e.g. Running" style="flex:1"><button id="rtAdd">+ Add</button></div>
+  </div>
+  <div class="card"><b>Weekly plan</b><div class="mut">Write what you do on each day.</div><div id="rtWeek"></div></div>
+  <div class="card"><b>Alarms</b><div id="alList"></div>
+    <div class="row"><input type="time" id="alTime" value="06:30"><input id="alLabel" placeholder="Label, e.g. Running" style="flex:1"></div>
+    <div class="mut">Days</div><div id="alDays"></div>
+    <div class="row"><select id="alSnd"><option value="beep">Beep</option><option value="chime">Chime</option><option value="alarm">Alarm</option><option value="bell">Bell</option></select><button id="alAdd">+ Add alarm</button></div>
+  </div>
+</section>
+<section id="s-set" class="sec">
+  <div class="card">
+    <p>Negative marking per wrong answer:
+      <select id="setNeg"><option value="0">None</option><option value="0.25">0.25</option><option value="0.33">0.33</option><option value="0.5">0.50</option></select></p>
+    <p>Questions in a mock test:
+      <select id="setTc"><option>20</option><option>50</option><option>100</option></select></p>
+    <p><label><input type="checkbox" id="setTimer"> Timer on by default for mock tests</label></p>
+    <p>Default countdown minutes:
+      <select id="setCdMin"><option>5</option><option>10</option><option>15</option><option>30</option><option>60</option></select></p>
+    <p>Font size:
+      <select id="setFs"><option value="14">Small</option><option value="16">Medium</option><option value="18">Large</option><option value="20">Extra large</option></select></p>
+    <p><label><input type="checkbox" id="setClock"> Show clock in header</label></p>
+    <p><label><input type="checkbox" id="setDark"> Dark mode</label></p>
+    <p><label><input type="checkbox" id="setBw"> Black and white (grayscale)</label></p>
+  </div>
+<div class="card"><b>My files</b>
+    <p class="mut">Your questions stay in the app. You can share any file below.</p>
+    <div id="fileList"></div>
+    <button class="full" id="shareAll">📤 Share full backup</button>
+  </div>
+<div class="card" style="text-align:center">
+    <b>About</b>
+    <p class="mut">CrackIQ · Version v2.0</p>
+    <p><b>DEVELOPED BY ABHAY</b></p>
+  </div>
+</section>
+<div class="mut" style="text-align:center;padding:12px">CrackIQ v2.0 · DEVELOPED BY ABHAY</div>
+</main>
+
+<nav>
+  <button data-go="home" class="on">🏠 Home</button>
+  <button data-go="rev">❌ Wrong</button>
+  <button data-go="bm">☆ Saved</button>
+  <button data-go="time">⏱ Timer</button>
+  <button data-go="stats">📊 Report</button>
+  <button data-go="routine">🗓 Routine</button>
+  <button data-go="set">⚙️ Settings</button>
+</nav>
+
+<input type="file" id="fileCsv" accept=".csv,text/csv" hidden>
+<input type="file" id="fileRes" accept=".json,application/json" hidden>
+
+<script>
+const $ = id => document.getElementById(id);
+const DB = "prostuti_v1", ST = "q", UNK = "Unknown chapter";
+let db, Q = [], keys = new Set(), resetArmed = false, submitArmed = false;
+let S = Object.assign({neg: 0, tc: 20, timer: true, cd: 10, fs: 16, clock: true, dark: false},
+                      JSON.parse(localStorage.getItem("pset") || "{}"));
+let L = JSON.parse(localStorage.getItem("plog") || "{}");
+let scope = {sub: null, ch: null}, mode = "prac", cur = null, test = null;
+let tInt = null, tLeft = 0, paused = false, timerOn = false;
+let cdLeft = 0, cdInt = null, swMs = 0, swInt = null, swLaps = [];
+
+const chOf = q => q.ch || UNK;
+const today = () => new Date().toLocaleDateString("en-CA");
+const keyOf = q => [q.question, q.a, q.b, q.c, q.d].join("|");
+const inScope = q => (!scope.sub || q.sub === scope.sub) && (!scope.ch || chOf(q) === scope.ch);
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const el = (tag, text, cls, fn) => {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  if (fn) e.onclick = fn;
+  return e;
+};
+const row = (...nodes) => { const d = el("div", "", "row"); nodes.forEach(n => d.appendChild(n)); return d; };
+const msg = (id, t) => { $(id).textContent = t; };
+
+function write(list, op) {
+  return new Promise((res, rej) => {
+    if (!list.length) return res();
+    const t = db.transaction(ST, "readwrite");
+    const s = t.objectStore(ST);
+    list.forEach(q => s[op](q));
+    t.oncomplete = () => res();
+    t.onerror = () => rej(t.error);
+  });
+}
+async function loadAll() {
+  Q = await new Promise((res, rej) => {
+    const r = db.transaction(ST, "readonly").objectStore(ST).getAll();
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  keys = new Set(Q.map(q => q.k));
+}
+function logAdd(n, c) {
+  const d = today();
+  L[d] = L[d] || {n: 0, c: 0};
+  L[d].n += n; L[d].c += c;
+  localStorage.setItem("plog", JSON.stringify(L));
+}
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, "");
+  const rows = []; let r = [], f = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else inQ = false; }
+      else f += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { r.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      r.push(f); rows.push(r); r = []; f = "";
+    } else f += c;
+  }
+  if (f.length || r.length) { r.push(f); rows.push(r); }
+  return rows;
+}
+function parseAns(v, opts) {
+  const t = v.trim();
+  const i = opts.findIndex(o => o.toLowerCase() === t.toLowerCase());
+  if (i >= 0) return i;
+  const m = {A: 0, B: 1, C: 2, D: 3, "১": 0, "২": 1, "৩": 2, "৪": 3, "1": 0, "2": 1, "3": 2, "4": 3};
+  const u = t.toUpperCase();
+  return u in m ? m[u] : -1;
+}
+async function importCSV(file) {
+  const rows = parseCSV(await file.text());
+  const add = []; let dup = 0, bad = 0;
+  for (const raw of rows) {
+    const r = raw.map(x => x.trim());
+    if (!r.some(Boolean) || r[0] === "প্রশ্ন") continue;
+    if (r.length < 7 || !r.slice(0, 7).every(Boolean)) { bad++; continue; }
+    const [question, a, b, c, d, ans, sub] = r;
+    const idx = parseAns(ans, [a, b, c, d]);
+    if (idx < 0) { bad++; continue; }
+    const q = {question, a, b, c, d, ans: idx, sub, ch: r[7] || UNK, expl: r[8] || "", star: Math.min(3, Number(r[9]) || 0), src: r[10] || "", asked: 0, wrong: 0, bm: 0, last: ""};
+    q.k = keyOf(q);
+    if (keys.has(q.k)) { dup++; continue; }
+    keys.add(q.k); add.push(q);
+  }
+  await write(add, "add");
+  await loadAll(); renderHome();
+  msg("impMsg", `✅ Added: ${add.length} · Duplicates: ${dup} · Skipped: ${bad}`);
+}
+
+// ---------- Backup ----------
+function backup() {
+  const blob = new Blob([JSON.stringify({q: Q, log: L, set: S})], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "prostuti_backup_" + today() + ".json";
+  a.click();
+  msg("bkMsg", "💾 Backup is downloading.");
+}
+async function restore(file) {
+  const obj = JSON.parse(await file.text());
+  const add = [];
+  for (const q0 of obj.q || []) {
+    const q = {question: q0.question, a: q0.a, b: q0.b, c: q0.c, d: q0.d, ans: q0.ans, sub: q0.sub,
+               ch: q0.ch || UNK, asked: q0.asked || 0, wrong: q0.wrong || 0, bm: q0.bm || 0, last: q0.last || ""};
+    q.k = keyOf(q);
+    if (keys.has(q.k)) continue;
+    keys.add(q.k); add.push(q);
+  }
+  await write(add, "add");
+  if (obj.log) { L = Object.assign(obj.log, L); localStorage.setItem("plog", JSON.stringify(L)); }
+  await loadAll(); renderHome();
+  msg("bkMsg", `♻️ Restored: ${add.length} questions`);
+}
+
+// ---------- Navigation ----------
+function show(id) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0, 0);
+}
+function setNav(name) { document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name)); }
+function go(name) {
+  setNav(name);
+  if (name === "home") { renderHome(); show("s-home"); }
+  else if (name === "rev") { renderWrong(); show("s-wrong"); }
+  else if (name === "bm") startPractice("bm");
+  else if (name === "time") { show("s-time"); clockTick(); }
+  else if (name === "stats") { renderStats(); show("s-stats"); }
+  else if (name === "routine") { renderRoutine(); show("s-routine"); }
+  else if (name === "set") { renderFiles(); show("s-set"); }
+}
+function stopTimer() { clearInterval(tInt); tInt = null; }
+
+// ---------- Home and subjects ----------
+function renderHome() {
+  renderGoal();
+  const t = Q.length, a = Q.filter(q => q.asked).length;
+  const w = Q.filter(q => q.wrong).length, b = Q.filter(q => q.bm).length;
+  msg("sumline", `Total ${t} · Left ${t - a} · Wrong ${w} · Saved ${b}`);
+  const m = {};
+  Q.forEach(q => { const o = m[q.sub] || (m[q.sub] = {t: 0, r: 0}); o.t++; if (!q.asked) o.r++; });
+  const box = $("subjList"); box.innerHTML = "";
+  Object.keys(m).sort().forEach(s => {
+    const card = el("div", "", "card");
+    card.appendChild(row(el("b", s), el("span", `${m[s].r} left / ${m[s].t}`, "mut")));
+    card.appendChild(el("button", "Open", "", () => openSubj(s)));
+    box.appendChild(card);
+  });
+  if (!Q.length) box.appendChild(el("p", "No questions yet. Upload a CSV below.", "mut"));
+}
+function openSubj(s) {
+  scope = {sub: s, ch: null};
+  $("subjTitle").textContent = s;
+  const m = {};
+  Q.filter(q => q.sub === s).forEach(q => {
+    const c = chOf(q); const o = m[c] || (m[c] = {t: 0, r: 0}); o.t++; if (!q.asked) o.r++;
+  });
+  const box = $("chList"); box.innerHTML = "";
+  Object.keys(m).sort().forEach(c => {
+    box.appendChild(row(el("b", c), el("span", `${m[c].r} left / ${m[c].t}`, "mut")));
+    box.appendChild(el("button", "Practice", "", () => startPractice("prac", s, c)));
+    box.appendChild(el("button", "Mock test", "ghost", () => startTestSetup(s, c)));
+  });
+  show("s-subj");
+}
+
+// ---------- Practice, wrong, saved ----------
+let subFilter = null;   // null = all subjects, otherwise the chosen subject names
+let starMin = 0;        // 0 = any importance, 1-3 = at least that many stars
+function buildPicker() {
+  const box = $("subjPick"); box.innerHTML = "";
+  const all = [...new Set(Q.map(q => q.sub))].sort();
+  box.appendChild(el("div", "Practice from:", "mut"));
+  const ss = document.createElement("select");
+  [[0, "Any importance"], [1, "★ 1 or more"], [2, "★★ 2 or more"], [3, "★★★ only"]].forEach(([v, t]) => {
+    const o = document.createElement("option"); o.value = v; o.textContent = t;
+    if (v === starMin) o.selected = true; ss.appendChild(o);
+  });
+  ss.onchange = () => { starMin = Number(ss.value); nextPrac(); };
+  ss.style.marginLeft = "6px"; box.appendChild(ss);
+  all.forEach(sb => {
+    const c = document.createElement("input"); c.type = "checkbox"; c.value = sb;
+    c.checked = !subFilter || subFilter.includes(sb);
+    c.onchange = () => {
+      const picked = [...box.querySelectorAll("input:checked")].map(x => x.value);
+      subFilter = (picked.length === 0 || picked.length === all.length) ? null : picked;
+      nextPrac();
+    };
+    const l = el("label", sb + " "); l.prepend(c); l.style.marginRight = "10px";
+    box.appendChild(l);
+  });
+}
+function pool() {
+  if (mode === "rev") return Q.filter(q => q.wrong === 1 && inScope(q));
+  if (mode === "bm") return Q.filter(q => q.bm === 1 && inScope(q));
+  return Q.filter(q => q.asked === 0 && inScope(q) && (!subFilter || subFilter.includes(q.sub)));
+}
+function startPractice(m, sub, ch) {
+  mode = m; test = null; stopTimer();
+  if (m === "prac") { subFilter = sub ? [sub] : null; scope = {sub: null, ch: ch || null}; buildPicker(); }
+  else scope = {sub: sub || null, ch: ch || null};
+  nextPrac(); show("s-quiz");
+}
+function emptyText() {
+  if (mode === "rev") return "🎉 No wrong questions left.";
+  if (mode === "bm") return "No saved questions yet.";
+  return "✅ No new questions here. Reset from Home to start again.";
+}
+// Spaced review: a right answer moves a question to a later box (review later);
+// a wrong answer sends it back to box 0 (review today).
+const BOX_DAYS = [0, 1, 3, 7, 14, 30];
+function addDays(day, n) {
+  const d = new Date(day + "T00:00:00"); d.setDate(d.getDate() + n);
+  return d.toLocaleDateString("en-CA");
+}
+function schedule(q, ok) {
+  q.tries = (q.tries || 0) + 1; if (ok) q.right = (q.right || 0) + 1;
+  q.box = ok ? Math.min(5, (q.box || 0) + 1) : 0;
+  q.due = addDays(today(), BOX_DAYS[q.box]);
+}
+// How likely a question is to be picked: wrong and due first, then due, then new, then not-due
+function weight(q) {
+  if (!q.asked) return 2;
+  if (q.wrong) return 6;
+  if ((q.due || "") <= today()) return 4;
+  return 0.3;
+}
+function weightedPick(list) {
+  const w = list.map(weight);
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
+function nextPrac() {
+  const p = mode === "prac" ? Q.filter(q => inScope(q) && (!subFilter || subFilter.includes(q.sub)) && (q.star || 0) >= starMin) : pool();
+  $("subjPick").style.display = mode === "prac" ? "" : "none";
+  $("qact").innerHTML = ""; $("opts").innerHTML = ""; $("tbox").textContent = ""; $("tools").innerHTML = "";
+  if (!p.length) { cur = null; $("qmeta").textContent = ""; $("qtext").textContent = emptyText(); return; }
+  cur = mode === "prac" ? weightedPick(p) : p[Math.floor(Math.random() * p.length)];
+  showPrac();
+}
+function showPrac() {
+  $("qmeta").textContent = `${cur.sub} › ${chOf(cur)} · ${pool().length} left`;
+  $("qtext").textContent = cur.question;
+  qExtras(cur, false);
+  updateBm(cur); renderTools(cur);
+  $("qact").innerHTML = "";
+  $("qact").appendChild(el("button", "⏭ Skip question", "ghost", () => nextPrac()));
+  const box = $("opts"); box.innerHTML = "";
+  [cur.a, cur.b, cur.c, cur.d].forEach((txt, i) => box.appendChild(el("button", txt, "opt", () => answerPrac(i))));
+}
+function updateBm(q) { $("bmBtn").style.display = ""; $("bmBtn").textContent = q.bm ? "★ Saved" : "☆ Bookmark"; }
+async function answerPrac(i) {
+  const ok = i === cur.ans;
+  const btns = $("opts").children;
+  for (let j = 0; j < btns.length; j++) {
+    btns[j].disabled = true;
+    if (j === cur.ans) btns[j].classList.add("right");
+    else if (j === i) btns[j].classList.add("wrong");
+  }
+  if (mode === "rev") { if (ok) cur.wrong = 0; }
+  else { cur.asked = 1; cur.wrong = ok ? 0 : 1; }
+  schedule(cur, ok);
+  cur.last = today();
+  cur.picked = i;
+  logAdd(1, ok ? 1 : 0);
+  await write([cur], "put");
+  $("qact").innerHTML = "";
+  qExtras(cur, true);
+  $("qact").appendChild(el("button", ok ? "✅ Correct! Next question" : "❌ Wrong. Next question", "full", nextPrac));
+}
+
+// ---------- Mock test ----------
+let rev = null, ri = 0;
+function buildSubs(selected) {
+  const box = $("sSubs"); box.innerHTML = "";
+  [...new Set(Q.map(q => q.sub))].sort().forEach(sb => {
+    const c = document.createElement("input"); c.type = "checkbox"; c.value = sb; c.checked = selected.includes(sb);
+    c.onchange = updSubInfo;
+    const l = el("label", sb + " "); l.prepend(c); l.style.marginRight = "10px";
+    box.appendChild(l);
+  });
+}
+function pickedSubjects() { return [...document.querySelectorAll("#sSubs input:checked")].map(x => x.value); }
+function availIn(sb) { return Q.filter(q => q.sub === sb && (!scope.ch || chOf(q) === scope.ch)).length; }
+function updSubInfo() {
+  const picked = pickedSubjects();
+  const avail = picked.reduce((t, sb) => t + availIn(sb), 0);
+  $("tsInfo").textContent = `${picked.length} subject(s) selected · ${avail} questions available`;
+  $("sCountC").max = Math.max(0, ...picked.map(availIn));
+  $("tOn").disabled = !avail;
+}
+function startTestSetup(sub, ch) {
+  scope = {sub: sub || null, ch: ch || null};
+  show("s-tstart");
+  buildSubs(sub ? [sub] : [...new Set(Q.map(q => q.sub))]);
+  $("tsErr").textContent = "";
+  syncSetup(); updSubInfo();
+}
+function pick(sel, custom) {
+  const v = $(sel).value;
+  return v === "custom" ? (Number($(custom).value) || 0) : Number(v);
+}
+function syncSetup() {
+  [["sCount", "sCountC"], ["sMark", "sMarkC"], ["sMin", "sMinC"]].forEach(([sid, cid]) => {
+    const on = $(sid).value === "custom";
+    $(cid).style.display = on ? "" : "none";
+    if (!on) $(cid).value = "";
+  });
+  const perq = $("sTiming").value === "perq";
+  $("secRow").style.display = perq ? "" : "none";
+  $("minRow").style.display = perq ? "none" : "";
+}
+function clampCount() {
+  const max = Number($("sCountC").max) || 0;
+  if (Number($("sCountC").value) > max) {
+    $("tsErr").textContent = `Only ${max} questions are available here.`;
+    $("sCountC").value = max;
+  } else if ($("tsErr").textContent.startsWith("Only")) {
+    $("tsErr").textContent = "";
+  }
+}
+function startFromSetup() {
+  const picked = pickedSubjects();
+  if (!picked.length) { $("tsErr").textContent = "Select at least one subject."; return; }
+  const per = Math.max(1, pick("sCount", "sCountC"));
+  const minutes = Math.max(1, pick("sMin", "sMinC"));
+  const perQ = $("sTiming").value === "perq";
+  const sec = Math.max(5, Number($("sSec").value) || 60);
+  const mark = Math.max(0.5, pick("sMark", "sMarkC"));
+  const neg = Number($("sNeg").value);
+  let list = [];
+  picked.forEach(sb => {
+    const pool = Q.filter(q => q.sub === sb && (!scope.ch || chOf(q) === scope.ch));
+    pool.sort((x, y) => (weight(y) * (y.mocked ? 0.5 : 1) - weight(x) * (x.mocked ? 0.5 : 1)) || (Math.random() - 0.5));
+    list = list.concat(pool.slice(0, per));
+  });
+  if (!list.length) return;
+  list.sort(() => Math.random() - 0.5);
+  const n = list.length;
+  test = {n, mark, neg, minutes: perQ ? Math.ceil(n * sec / 60) : minutes, perQ, sec, shown: -1,
+          list, ans: Array(n).fill(-1), i: 0};
+  mode = "test"; timerOn = true; paused = false; submitArmed = false;
+  tLeft = perQ ? sec : minutes * 60;
+  show("s-quiz"); renderTest();
+  stopTimer(); tInt = setInterval(tickT, 1000);
+}
+function tickT() {
+  if (!test) { stopTimer(); return; }
+  if (paused) return;
+  tLeft--; updateTbox();
+  if (tLeft <= 0) {
+    if (test.perQ && test.i < test.n - 1) { test.i++; renderTest(); }
+    else finishTest(true);
+  }
+}
+function updateTbox() {
+  if (!test) return;
+  $("tbox").textContent = `Question ${test.i + 1}/${test.n} · ⏱ ${fmt(tLeft)}${paused ? " (paused)" : ""}`;
+  $("tbox").style.color = tLeft <= 300 ? "var(--bad)" : "";
+}
+function renderTest() {
+  $("subjPick").style.display = "none";
+  const q = test.list[test.i];
+  if (test.shown !== test.i) { test.shown = test.i; if (test.perQ) tLeft = test.sec; }
+  $("qmeta").textContent = `${q.sub} › ${chOf(q)} · ${test.mark} mark(s)`;
+  $("qtext").textContent = q.question;
+  qExtras(q, false);
+  updateBm(q); updateTbox(); $("tools").innerHTML = "";
+  const box = $("opts"); box.innerHTML = "";
+  [q.a, q.b, q.c, q.d].forEach((txt, j) => {
+    box.appendChild(el("button", txt, "opt" + (test.ans[test.i] === j ? " sel" : ""), () => { test.ans[test.i] = j; renderTest(); }));
+  });
+  const act = $("qact"); act.innerHTML = "";
+  act.appendChild(el("button", "⬅️ Previous", "ghost", () => { test.i--; renderTest(); }));
+  act.lastChild.disabled = test.i === 0;
+  if (test.i < test.n - 1) act.appendChild(el("button", "Next ➡️", "", () => { test.i++; renderTest(); }));
+  act.appendChild(el("button", "⏭ Skip", "ghost", () => { if (test.i < test.n - 1) { test.i++; renderTest(); } }));
+  act.appendChild(el("button", paused ? "▶ Resume" : "⏸ Pause", "ghost", () => { paused = !paused; renderTest(); }));
+  act.appendChild(el("button", "✅ Submit exam", "", () => finishTest(false)));
+}
+function finishTest(auto) {
+  stopTimer();                       // 1. stop the clock first, every time
+  const T = test;
+  if (!T) return;
+  test = null; submitArmed = false;  // 2. the exam is over: no more questions or timer
+  show("s-res");                     // 3. show the result screen right away
+  try {
+    let c = 0, w = 0, att = 0; const changed = [];
+    T.list.forEach((q, j) => {
+      const a = T.ans[j]; if (a === -1) return;
+      att++; q.asked = 1; q.wrong = a === q.ans ? 0 : 1; q.last = today(); q.picked = a; schedule(q, a === q.ans);
+      changed.push(q);
+      if (a === q.ans) c++; else w++;
+    });
+    logAdd(att, c);
+    T.list.forEach(q => { q.mocked = 1; });
+    write(T.list, "put").catch(() => {});
+    const total = T.n * T.mark;
+    const cut = w * T.neg * T.mark;
+    const score = c * T.mark - cut;
+    const pct = total ? Math.round(score / total * 100) : 0;
+    const used = T.minutes * 60 - tLeft;
+    rev = T; T.locked = true;
+    const body = $("resBody"); body.innerHTML = "";
+    body.appendChild(el("p", `${auto ? "⏰ Time's up! " : ""}Exam submitted. Answers are locked.`, "mut"));
+    body.appendChild(el("p", `Total questions: ${T.n} · Total marks: ${total}`));
+    body.appendChild(el("p", `Attempted: ${att} · Skipped: ${T.n - att}`));
+    body.appendChild(el("p", `Correct: ${c} · Wrong: ${w}`));
+    body.appendChild(el("p", `Marks cut (negative marking): -${cut.toFixed(2)}`));
+    body.appendChild(el("p", `Final score: ${score.toFixed(2)} / ${total}`, "big"));
+    body.appendChild(el("p", `Percentage: ${pct}%`, "pri"));
+    body.appendChild(el("p", T.perQ ? `Time per question: ${T.sec} sec` : `Time used: ${fmt(Math.max(0, used))} of ${fmt(T.minutes * 60)}`, "mut"));
+    const bySub = {};
+    T.list.forEach((q, j) => {
+      const a = T.ans[j];
+      const o = bySub[q.sub] || (bySub[q.sub] = {t: 0, a: 0, c: 0, w: 0});
+      o.t++; if (a !== -1) { o.a++; if (a === q.ans) o.c++; else o.w++; }
+    });
+    body.appendChild(el("p", "By subject:", "pri"));
+    Object.keys(bySub).forEach(sb => {
+      const o = bySub[sb];
+      body.appendChild(el("p", `${sb}: ${o.c}/${o.t} correct · attempted ${o.a} · cut ${(o.w * T.neg * T.mark).toFixed(2)}`, "mut"));
+    });
+    const perQ = att ? (T.perQ ? T.sec : Math.round((T.minutes * 60 - tLeft) / att)) : 0;
+    body.appendChild(el("p", `Average time per attempted question: ${perQ} sec`, "mut"));
+    const mocks = JSON.parse(localStorage.getItem("pmocks") || "[]");
+    mocks.push({d: today(), score: Number(score.toFixed(2)), total, pct});
+    localStorage.setItem("pmocks", JSON.stringify(mocks));
+    body.appendChild(el("button", "👁 Review Answers (read only)", "", () => { ri = 0; renderReview(); }));
+  } catch (e) {
+    $("resBody").textContent = "Result could not be fully shown: " + e.message;
+  }
+}
+function renderReview() {
+  $("subjPick").style.display = "none";
+  const T = rev, q = T.list[ri], a = T.ans[ri];
+  $("qmeta").textContent = `Review ${ri + 1}/${T.n} · ${q.sub} › ${chOf(q)}`;
+  $("qtext").textContent = q.question;
+  qExtras(q, true);
+  $("tbox").textContent = ""; $("tools").innerHTML = ""; $("bmBtn").style.display = "none";
+  const box = $("opts"); box.innerHTML = "";
+  [q.a, q.b, q.c, q.d].forEach((t, j) => {
+    const b = el("button", t, "opt"); b.disabled = true;
+    if (j === q.ans) b.classList.add("right");
+    else if (j === a) b.classList.add("wrong");
+    box.appendChild(b);
+  });
+  const act = $("qact"); act.innerHTML = "";
+  act.appendChild(el("button", "⬅️ Prev", "ghost", () => { ri = Math.max(0, ri - 1); renderReview(); }));
+  act.appendChild(el("button", "Next ➡️", "", () => { ri = Math.min(T.n - 1, ri + 1); renderReview(); }));
+  act.appendChild(el("p", a === -1 ? "Skipped" : a === q.ans ? "Correct" : "Wrong", "mut"));
+  show("s-quiz");
+}
+
+// ---------- Tools: image search, AI helper, chapter ----------
+function renderTools(q) {
+  const t = $("tools"); t.innerHTML = "";
+  const r = el("div", "", "");
+  r.appendChild(el("button", "🔍 Image search", "ghost", () =>
+    window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q.question), "_blank")));
+  r.appendChild(el("button", "🤖 Claude", "ghost", () => askAI("https://claude.ai/new", q)));
+  r.appendChild(el("button", "🤖 Gemini", "ghost", () => askAI("https://gemini.google.com/app", q)));
+  r.appendChild(el("button", "✏️ Chapter", "ghost", () => toggleChEdit(q)));
+  r.appendChild(el("button", "📝 Edit question", "ghost", () => editQ(q)));
+  r.appendChild(el("button", "⭐ Importance: " + (q.star || 0), "ghost", () => { q.star = ((q.star || 0) + 1) % 4; write([q], "put"); renderTools(q); qExtras(q, false); }));
+  t.appendChild(r);
+  const p = el("div", "", ""); p.id = "panel"; t.appendChild(p);
+}
+function askAI(url, q) {
+  const text = `${q.question}\nA. ${q.a}\nB. ${q.b}\nC. ${q.c}\nD. ${q.d}\n\nWhich option is correct? Explain briefly.`;
+  const p = $("panel"); p.innerHTML = "";
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.readOnly = true; ta.rows = 6;
+  ta.style.cssText = "width:100%;font:inherit;font-size:14px;margin-top:6px";
+  p.appendChild(el("p", "Copy this question and paste it in the new tab.", "mut"));
+  p.appendChild(ta);
+  try { navigator.clipboard.writeText(text); } catch (e) {}
+  window.open(url, "_blank");
+}
+function toggleChEdit(q) {
+  const p = $("panel"); p.innerHTML = "";
+  const chs = [...new Set(Q.filter(x => x.sub === q.sub).map(chOf))].sort();
+  const inp = document.createElement("input");
+  inp.value = chOf(q); inp.setAttribute("list", "chl");
+  inp.style.cssText = "width:70%;font:inherit;padding:8px";
+  const dl = document.createElement("datalist"); dl.id = "chl";
+  chs.forEach(c => { const o = document.createElement("option"); o.value = c; dl.appendChild(o); });
+  p.append(dl, inp);
+  p.appendChild(el("button", "Save", "", async () => {
+    q.ch = inp.value.trim() || UNK;
+    await write([q], "put");
+    if (mode === "test") renderTest(); else showPrac();
+  }));
+}
+
+// ---------- Question extras: stars, source, picture, explanation ----------
+function qExtras(q, reveal) {
+  const box = $("qextra"); box.innerHTML = "";
+  box.appendChild(el("div", (q.star ? "★".repeat(q.star) : "☆☆☆") + (q.src ? "  · " + q.src : ""), "mut"));
+  if (q.note) box.appendChild(el("div", "📌 " + q.note, "mut"));
+  if (q.img) {
+    const im = document.createElement("img");
+    im.src = q.img; im.style.cssText = "max-width:100%;border-radius:8px;margin:8px 0";
+    box.appendChild(im);
+  }
+  if (reveal && q.expl) {
+    const e = el("div", "Explanation: " + q.expl, "");
+    e.style.cssText = "background:var(--sel);border-radius:8px;padding:10px;margin:8px 0;line-height:1.5";
+    box.appendChild(e);
+  }
+}
+function compressImg(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---------- Edit a question ----------
+function deleteRow(id) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(ST, "readwrite");
+    t.objectStore(ST).delete(id);
+    t.oncomplete = () => res();
+    t.onerror = () => rej(t.error);
+  });
+}
+function editQ(q) {
+  const p = $("panel"); p.innerHTML = "";
+  let newImg;   // undefined = keep the picture, null = remove it, text = new picture
+  const box = (label, val, tag) => {
+    p.appendChild(el("div", label, "mut"));
+    const i = document.createElement(tag || "input");
+    i.value = val || "";
+    i.style.cssText = "width:100%;font:inherit;padding:8px;margin:2px 0 8px";
+    p.appendChild(i); return i;
+  };
+  const fQ = box("Question", q.question);
+  const fA = box("Option A", q.a), fB = box("Option B", q.b), fC = box("Option C", q.c), fD = box("Option D", q.d);
+  p.appendChild(el("div", "Correct answer", "mut"));
+  const sel = document.createElement("select");
+  ["A", "B", "C", "D"].forEach((k, i) => {
+    const o = document.createElement("option"); o.value = i; o.textContent = k;
+    if (i === q.ans) o.selected = true; sel.appendChild(o);
+  });
+  sel.style.cssText = "width:100%;font:inherit;padding:8px;margin:2px 0 8px";
+  p.appendChild(sel);
+  const fS = box("Subject", q.sub), fH = box("Chapter", chOf(q));
+  p.appendChild(el("div", "Importance", "mut"));
+  const st = document.createElement("select");
+  [0, 1, 2, 3].forEach(v => {
+    const o = document.createElement("option"); o.value = v; o.textContent = v ? "★".repeat(v) : "No star";
+    if ((q.star || 0) === v) o.selected = true; st.appendChild(o);
+  });
+  st.style.cssText = "width:100%;font:inherit;padding:8px;margin:2px 0 8px";
+  p.appendChild(st);
+  const fSrc = box("Source (exam, board and year)", q.src);
+  const fE = box("Explanation", q.expl, "textarea"); fE.rows = 4;
+  const fN = box("My note", q.note, "textarea"); fN.rows = 2;
+  p.appendChild(el("div", "Picture (for picture-based questions)", "mut"));
+  const pv = document.createElement("img");
+  pv.src = q.img || ""; pv.style.cssText = "max-width:100%;border-radius:8px;display:" + (q.img ? "block" : "none");
+  p.appendChild(pv);
+  const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*";
+  fi.onchange = async () => {
+    const f = fi.files[0]; if (!f) return;
+    newImg = await compressImg(f); pv.src = newImg; pv.style.display = "block";
+  };
+  p.appendChild(fi);
+  p.appendChild(el("button", "Remove picture", "ghost", () => { newImg = null; pv.src = ""; pv.style.display = "none"; }));
+  let armed = false;
+  const del = el("button", "🗑 Delete this question", "ghost", async () => {
+    if (!armed) { armed = true; del.textContent = "Tap again to delete permanently"; return; }
+    await deleteRow(q.id);
+    Q = Q.filter(x => x !== q); keys.delete(q.k);
+    renderHome(); nextPrac();
+  });
+  p.appendChild(del);
+  p.appendChild(el("button", "💾 Save changes", "", async () => {
+    const oldK = q.k;
+    q.question = fQ.value.trim() || q.question;
+    q.a = fA.value.trim() || q.a; q.b = fB.value.trim() || q.b;
+    q.c = fC.value.trim() || q.c; q.d = fD.value.trim() || q.d;
+    q.ans = Number(sel.value);
+    q.sub = fS.value.trim() || q.sub; q.ch = fH.value.trim() || UNK;
+    q.star = Number(st.value); q.src = fSrc.value.trim(); q.expl = fE.value.trim(); q.note = fN.value.trim();
+    if (newImg !== undefined) q.img = newImg === null ? undefined : newImg;
+    q.k = keyOf(q);
+    keys.delete(oldK); keys.add(q.k);
+    await write([q], "put");
+    if (mode === "test") renderTest(); else showPrac();
+  }));
+}
+
+// ---------- Reports ----------
+function renderStats() {
+  renderCombo(); renderNotes(); renderYear(); renderReport2();
+  const d = L[today()] || {n: 0, c: 0};
+  msg("today", `Today: ${d.n} questions answered, ${d.c} correct`);
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const x = new Date(); x.setDate(x.getDate() - i);
+    const k = x.toLocaleDateString("en-CA");
+    days.push({k, n: (L[k] && L[k].n) || 0});
+  }
+  const max = Math.max(1, ...days.map(x => x.n));
+  const bars = $("bars"); bars.innerHTML = "";
+  days.forEach(x => {
+    const b = el("div", "", "");
+    b.style.height = Math.max(2, x.n / max * 100) + "%";
+    b.title = x.k + ": " + x.n;
+    bars.appendChild(b);
+  });
+  renderCal();
+  const mk = today().slice(0, 7);
+  const monthTotal = Object.keys(L).filter(k => k.startsWith(mk)).reduce((s, k) => s + L[k].n, 0);
+  msg("barLbl", `Best day: ${max} · This month: ${monthTotal} questions`);
+  const m = {};
+  Q.forEach(q => {
+    const key = q.sub + " › " + chOf(q);
+    const o = m[key] || (m[key] = {t: 0, a: 0, w: 0, last: ""});
+    o.t++; if (q.asked) o.a++; if (q.wrong) o.w++;
+    if (q.last && q.last > o.last) o.last = q.last;
+  });
+  const cs = $("chStats"); cs.innerHTML = "";
+  Object.keys(m).sort().forEach(k => {
+    const o = m[k];
+    cs.appendChild(el("div", k));
+    cs.appendChild(el("div", `${o.a}/${o.t} done · ${o.w} wrong` + (o.last ? ` · last ${o.last}` : " · not started"), "mut"));
+  });
+  if (!Object.keys(m).length) cs.appendChild(el("p", "No questions yet.", "mut"));
+  const t = Q.length, a = Q.filter(q => q.asked).length;
+  $("totStats").innerHTML = "";
+  $("totStats").appendChild(el("b", "Overall"));
+  $("totStats").appendChild(el("p", `Total ${t} · Done ${a} · Left ${t - a} · Wrong ${Q.filter(q => q.wrong).length} · Saved ${Q.filter(q => q.bm).length}`, "mut"));
+}
+
+// ---------- Year progress ----------
+function renderYear() {
+  const now = new Date(), y = now.getFullYear();
+  const total = (new Date(y, 11, 31) - new Date(y, 0, 1)) / 86400000 + 1;
+  const passed = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, 0, 1)) / 86400000);
+  const left = total - passed;
+  const pct = Math.round(passed / total * 100);
+  const warn = left <= 100 ? " ⚠️ Time is running out." : "";
+  msg("yearText", `${left} days left in ${y} · ${pct}% of the year is gone.${warn}`);
+  const bar = $("yearBar"); bar.innerHTML = "";
+  bar.appendChild(el("div", "", "")).style.cssText = `width:${pct}%;background:#c63c3c`;
+  bar.appendChild(el("div", "", "")).style.cssText = `width:${100 - pct}%;background:#2e7dd6`;
+  const months = $("yearMonths"); months.innerHTML = "";
+  const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  names.forEach((nm, m) => {
+    const monthEnd = new Date(y, m + 1, 0);
+    const past = monthEnd < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const cell = el("div", nm);
+    cell.style.cssText = `padding:6px 0;border-radius:6px;color:#fff;background:${past ? "#c63c3c" : "#2e7dd6"};${m === now.getMonth() ? "outline:2px solid var(--tx);" : ""}`;
+    months.appendChild(cell);
+  });
+}
+
+// ---------- Calendar ----------
+let calY = new Date().getFullYear(), calM = new Date().getMonth();
+function renderCal() {
+  const head = $("calHead"); head.innerHTML = "";
+  const name = new Date(calY, calM, 1).toLocaleDateString("en-US", {month: "long", year: "numeric"});
+  head.appendChild(el("button", "◀", "ghost", () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); }));
+  head.appendChild(el("b", name));
+  head.appendChild(el("button", "▶", "ghost", () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); }));
+  const g = $("calGrid"); g.innerHTML = "";
+  g.style.cssText = "display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px";
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(d => g.appendChild(el("div", d, "mut")));
+  const first = new Date(calY, calM, 1).getDay();
+  const days = new Date(calY, calM + 1, 0).getDate();
+  for (let i = 0; i < first; i++) g.appendChild(el("div"));
+  for (let d = 1; d <= days; d++) {
+    const key = `${calY}-${String(calM + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const n = (L[key] && L[key].n) || 0;
+    const c = el("div", String(d));
+    c.style.cssText = `padding:8px 0;border-radius:8px;cursor:pointer;color:#fff;background:${key < today() ? "#c63c3c" : "#2e7dd6"}`;
+    if (key === today()) c.style.outline = "2px solid var(--pri)";
+    c.onclick = () => { const x = L[key] || {n: 0, c: 0}; msg("calInfo", `${key}: ${x.n} questions, ${x.c} correct`); };
+    g.appendChild(c);
+  }
+}
+
+// ---------- Clock, countdown, stopwatch ----------
+function clockTick() {
+  const n = new Date();
+  const hm = n.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit"});
+  $("clock").textContent = hm;
+  $("bigClock").textContent = n.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", second: "2-digit"});
+  $("dateTxt").textContent = n.toLocaleDateString("en-US", {weekday: "long", year: "numeric", month: "long", day: "numeric"});
+}
+setInterval(clockTick, 1000); clockTick();
+let studySave = 0;
+setInterval(() => {
+  if (document.hidden) return;
+  const d = today();
+  L[d] = L[d] || {n: 0, c: 0, s: 0};
+  L[d].s = (L[d].s || 0) + 1;
+  if (++studySave >= 10) { studySave = 0; localStorage.setItem("plog", JSON.stringify(L)); }
+}, 1000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) localStorage.setItem("plog", JSON.stringify(L)); });
+window.addEventListener("pagehide", () => localStorage.setItem("plog", JSON.stringify(L)));
+
+function cdShow() { $("cdDisp").textContent = fmt(cdLeft); }
+$("cdStart").onclick = () => {
+  if (!cdLeft) cdLeft = Math.max(1, Number($("cdMin").value) || 1) * 60;
+  clearInterval(cdInt);
+  cdInt = setInterval(() => { cdLeft--; cdShow(); if (cdLeft <= 0) { clearInterval(cdInt); cdLeft = 0; cdShow(); new Audio && 0; } }, 1000);
+  cdShow();
+};
+$("cdPause").onclick = () => clearInterval(cdInt);
+$("cdReset").onclick = () => { clearInterval(cdInt); cdLeft = 0; $("cdDisp").textContent = "00:00"; };
+$("cdMin").onchange = () => { if (!cdLeft) $("cdDisp").textContent = fmt(Number($("cdMin").value) * 60); };
+
+function swShow() {
+  const s = Math.floor(swMs / 1000), t = Math.floor((swMs % 1000) / 100);
+  $("swDisp").textContent = fmt(s) + "." + t;
+}
+$("swStart").onclick = () => {
+  clearInterval(swInt);
+  const began = performance.now() - swMs;
+  swInt = setInterval(() => { swMs = performance.now() - began; swShow(); }, 100);
+};
+$("swPause").onclick = () => clearInterval(swInt);
+$("swLap").onclick = () => { swLaps.unshift(fmt(Math.floor(swMs / 1000)) + "." + Math.floor((swMs % 1000) / 100)); $("laps").textContent = "Laps: " + swLaps.join(" · "); };
+$("swReset").onclick = () => { clearInterval(swInt); swMs = 0; swLaps = []; swShow(); $("laps").textContent = ""; };
+
+// ---------- Combo chart: bars = study time, line = questions ----------
+let chartMode = "month";
+const fmtT = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; };
+function buildSeries() {
+  const now = new Date(), y = now.getFullYear(), pts = [];
+  if (chartMode === "month") {
+    const mo = now.getMonth(), days = new Date(y, mo + 1, 0).getDate();
+    for (let d = 1; d <= days; d++) {
+      const k = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const v = L[k] || {};
+      pts.push({label: String(d), sec: v.s || 0, q: v.n || 0, title: k});
+    }
+  } else {
+    const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    for (let m = 0; m < 12; m++) {
+      const pre = `${y}-${String(m + 1).padStart(2, "0")}-`;
+      let sec = 0, q = 0;
+      Object.keys(L).forEach(k => { if (k.startsWith(pre)) { sec += L[k].s || 0; q += L[k].n || 0; } });
+      pts.push({label: names[m], sec, q, title: `${names[m]} ${y}`});
+    }
+  }
+  return pts;
+}
+function renderCombo() {
+  const pts = buildSeries();
+  const W = 340, H = 180, padL = 40, padR = 30, padT = 12, padB = 24;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const bw = iw / pts.length;
+  const maxS = Math.max(60, ...pts.map(p => p.sec));
+  const maxQ = Math.max(5, ...pts.map(p => p.q));
+  const grid = (max, fmt) => [0, 0.5, 1].map(t => {
+    const y = padT + ih - t * ih;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#8884" stroke-width="0.5"/>` +
+           `<text x="${padL - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="currentColor">${fmt(Math.round(max * t))}</text>`;
+  }).join("");
+  const labels = pts.map((p, i) => (pts.length <= 12 || i % 5 === 0)
+    ? `<text x="${padL + i * bw + bw / 2}" y="${H - 6}" font-size="9" text-anchor="middle" fill="currentColor">${p.label}</text>` : "").join("");
+
+  // Chart 1: study time as candles (bars)
+  let bars = `<svg viewBox="0 0 ${W} ${H}" width="100%">${grid(maxS, fmtT)}`;
+  pts.forEach((p, i) => {
+    const h = p.sec / maxS * ih, x = padL + i * bw + bw * 0.15, w = bw * 0.7;
+    bars += `<rect class="pt b" data-i="${i}" x="${x}" y="${padT + ih - h}" width="${w}" height="${h}" rx="2" fill="#2e7dd6"><title>${p.title}: ${fmtT(p.sec)}</title></rect>`;
+  });
+  bars += labels + `</svg>`;
+  $("combo").innerHTML = bars;
+
+  // Chart 2: questions as a line graph with dots
+  const coords = pts.map((p, i) => [padL + i * bw + bw / 2, padT + ih - p.q / maxQ * ih]);
+  let line = `<svg viewBox="0 0 ${W} ${H}" width="100%">${grid(maxQ, v => v + " Q")}`;
+  line += `<polyline points="${coords.map(c => c.join(",")).join(" ")}" fill="none" stroke="#f59e0b" stroke-width="2"/>`;
+  coords.forEach((c, i) => {
+    line += `<circle class="pt l" data-i="${i}" cx="${c[0]}" cy="${c[1]}" r="4" fill="#f59e0b"><title>${pts[i].title}: ${pts[i].q} Q</title></circle>`;
+  });
+  line += labels + `</svg>`;
+  $("lineCombo").innerHTML = line;
+
+  // Tap any candle or dot to see its value
+  document.querySelectorAll("#combo .pt, #lineCombo .pt").forEach(node => node.onclick = () => {
+    const p = pts[+node.dataset.i];
+    msg("chartInfo", node.classList.contains("b")
+      ? `${p.title}: ${fmtT(p.sec)} of app use`
+      : `${p.title}: ${p.q} Q answered`);
+  });
+  document.querySelectorAll("#chartTabs button").forEach(b => b.className = b.dataset.m === chartMode ? "" : "ghost");
+}
+document.querySelectorAll("#chartTabs button").forEach(b => b.onclick = () => { chartMode = b.dataset.m; renderCombo(); });
+
+// ---------- Personal notes ----------
+let notes = JSON.parse(localStorage.getItem("pnotes") || "[]");
+let editIdx = null;
+const saveNotes = () => localStorage.setItem("pnotes", JSON.stringify(notes));
+const stamp = () => new Date().toLocaleString("en-GB", {day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"});
+function resetNoteForm() {
+  editIdx = null;
+  $("noteTitle").value = ""; $("noteIn").value = "";
+  $("noteSave").textContent = "💾 Save note";
+  $("noteCancel").style.display = "none";
+}
+function startEdit(i) {
+  editIdx = i;
+  $("noteTitle").value = notes[i].t || "";
+  $("noteIn").value = notes[i].b;
+  $("noteSave").textContent = "💾 Update note";
+  $("noteCancel").style.display = "";
+  $("noteIn").focus();
+}
+function renderNotes() {
+  const box = $("noteList"); box.innerHTML = "";
+  if (!notes.length) box.appendChild(el("p", "No notes yet. Write your first note above.", "mut"));
+  notes.forEach((n, i) => {
+    const card = el("div", "", "card");
+    card.appendChild(row(el("b", n.t || "Note"), el("span", n.d, "mut")));
+    card.appendChild(el("div", n.b));
+    card.appendChild(el("button", "✏️ Edit", "ghost", () => startEdit(i)));
+    card.appendChild(el("button", "🗑 Delete", "ghost", () => {
+      notes.splice(i, 1); saveNotes();
+      if (editIdx === i) resetNoteForm();
+      renderNotes();
+    }));
+    box.appendChild(card);
+  });
+}
+$("noteSave").onclick = () => {
+  const body = $("noteIn").value.trim();
+  if (!body) return;
+  const t = $("noteTitle").value.trim();
+  if (editIdx !== null) notes[editIdx] = {t, b: body, d: stamp() + " (edited)"};
+  else notes.unshift({t, b: body, d: stamp()});
+  saveNotes(); resetNoteForm(); renderNotes();
+};
+$("noteCancel").onclick = resetNoteForm;
+
+// ---------- Files: list and share ----------
+const csvCell = v => '"' + String(v).replace(/"/g, '""') + '"';
+function subjectCSV(sub) {
+  const rows = [["প্রশ্ন","A","B","C","D","সঠিক উত্তর","বিষয়","চ্যাপ্টার"].map(csvCell).join(",")];
+  Q.filter(q => q.sub === sub).forEach(q => rows.push([q.question, q.a, q.b, q.c, q.d, "ABCD"[q.ans], q.sub, chOf(q)].map(csvCell).join(",")));
+  return "\ufeff" + rows.join("\n");
+}
+async function shareFile(name, text, type) {
+  const file = new File([text], name, {type});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: name}); return; } catch (e) { return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+}
+function renderFiles() {
+  const box = $("fileList"); box.innerHTML = "";
+  const counts = {};
+  Q.forEach(q => { counts[q.sub] = (counts[q.sub] || 0) + 1; });
+  const subs = Object.keys(counts).sort();
+  if (!subs.length) box.appendChild(el("p", "No files yet. Upload a CSV from Home.", "mut"));
+  subs.forEach(sub => {
+    box.appendChild(row(el("b", `${sub}.csv`), el("span", `${counts[sub]} questions`, "mut")));
+    box.appendChild(el("button", "📤 Share", "ghost", () => shareFile(`${sub}.csv`, subjectCSV(sub), "text/csv")));
+  });
+}
+$("shareAll").onclick = () => shareFile("crackiq_backup.json", JSON.stringify({q: Q, log: L, set: S}), "application/json");
+
+// ---------- Flashcards ----------
+let flashShow = false;
+function startFlash() {
+  mode = "flash"; test = null; stopTimer(); subFilter = null; scope = {sub: null, ch: null};
+  nextFlash(); show("s-quiz");
+}
+function nextFlash() {
+  if (!Q.length) { $("qtext").textContent = "No questions yet."; return; }
+  cur = weightedPick(Q); flashShow = false; renderFlash();
+}
+function renderFlash() {
+  $("subjPick").style.display = "none";
+  $("tbox").textContent = "🃏 Flashcard";
+  $("qmeta").textContent = `${cur.sub} › ${chOf(cur)}`;
+  $("qtext").textContent = cur.question;
+  $("opts").innerHTML = ""; $("tools").innerHTML = ""; $("bmBtn").style.display = "none";
+  qExtras(cur, flashShow);
+  const act = $("qact"); act.innerHTML = "";
+  if (!flashShow) { act.appendChild(el("button", "👁 Show answer", "", () => { flashShow = true; renderFlash(); })); return; }
+  [cur.a, cur.b, cur.c, cur.d].forEach((t, j) => {
+    const b = el("button", t, "opt"); b.disabled = true;
+    if (j === cur.ans) b.classList.add("right");
+    $("opts").appendChild(b);
+  });
+  act.appendChild(el("button", "✅ I knew it", "", () => { schedule(cur, true); write([cur], "put"); nextFlash(); }));
+  act.appendChild(el("button", "❌ I didn't know", "ghost", () => { schedule(cur, false); write([cur], "put"); nextFlash(); }));
+}
+
+// ---------- Goal, streak, search, presets, reports ----------
+function renderGoal() {
+  const goal = Number(localStorage.getItem("pgoal")) || 50;
+  const n = (L[today()] && L[today()].n) || 0;
+  let streak = 0; const d = new Date();
+  if (!(L[today()] && L[today()].n)) d.setDate(d.getDate() - 1);
+  while (streak < 3650) {
+    const k = d.toLocaleDateString("en-CA");
+    if (L[k] && L[k].n) { streak++; d.setDate(d.getDate() - 1); } else break;
+  }
+  msg("goalTxt", `Today: ${n}/${goal} questions · Streak: ${streak} day(s)`);
+  $("goalIn").value = goal;
+}
+$("goalSave").onclick = () => {
+  const v = Math.max(1, Number($("goalIn").value) || 50);
+  localStorage.setItem("pgoal", String(v)); renderGoal();
+};
+$("bFlash").onclick = startFlash;
+$("srch").oninput = () => {
+  const t = $("srch").value.trim().toLowerCase();
+  const box = $("srchRes"); box.innerHTML = "";
+  if (!t) return;
+  const hits = Q.filter(q => [q.question, q.a, q.b, q.c, q.d, q.expl || "", q.note || ""].join(" ").toLowerCase().includes(t));
+  if (!hits.length) { box.appendChild(el("p", "No match.", "mut")); return; }
+  box.appendChild(el("div", `${hits.length} match(es)${hits.length > 30 ? ", showing 30" : ""}`, "mut"));
+  hits.slice(0, 30).forEach(q => {
+    const c = el("div", "", "card");
+    c.appendChild(el("div", `${q.sub} › ${chOf(q)}`, "mut"));
+    c.appendChild(el("div", q.question));
+    c.appendChild(el("button", "Open", "ghost", () => {
+      cur = q; mode = "prac"; test = null; stopTimer();
+      show("s-quiz"); showPrac(); $("subjPick").style.display = "none";
+    }));
+    box.appendChild(c);
+  });
+};
+function setSel(sel, custom, val) {
+  const s2 = $(sel);
+  if ([...s2.options].some(o => o.value === val)) { s2.value = val; $(custom).value = ""; }
+  else { s2.value = "custom"; $(custom).value = val; }
+}
+$("sPreset").onchange = () => {
+  const P = {ssc: {c: "25", m: "1", min: "15", neg: "0.25"}, rrb: {c: "100", m: "1", min: "90", neg: "0.33"}, quick: {c: "10", m: "1", min: "10", neg: "0"}};
+  const v = P[$("sPreset").value];
+  if (v) { setSel("sCount", "sCountC", v.c); setSel("sMark", "sMarkC", v.m); setSel("sMin", "sMinC", v.min); $("sNeg").value = v.neg; }
+  syncSetup();
+};
+function renderReport2() {
+  const mocks = JSON.parse(localStorage.getItem("pmocks") || "[]");
+  const mh = $("mockHist"); mh.innerHTML = "";
+  if (!mocks.length) mh.appendChild(el("p", "No mock tests yet.", "mut"));
+  mocks.slice(-10).reverse().forEach((m, i, arr) => {
+    const prev = mocks[mocks.length - 1 - i - 1];
+    const diff = prev ? m.pct - prev.pct : 0;
+    const g = prev ? ` · ${diff >= 0 ? "↑ +" : "↓ "}${diff}%` : "";
+    const line = el("div", `${m.d}: ${m.score}/${m.total} (${m.pct}%)${g}`);
+    line.style.color = diff < 0 ? "var(--bad)" : diff > 0 ? "var(--ok)" : "";
+    mh.appendChild(line);
+  });
+  const sa = {};
+  Q.forEach(q => { if (q.tries) { const o = sa[q.sub] || (sa[q.sub] = {t: 0, r: 0}); o.t += q.tries; o.r += q.right || 0; } });
+  const sub = $("subAcc"); sub.innerHTML = "";
+  Object.keys(sa).sort().forEach(k => sub.appendChild(el("div", `${k}: ${Math.round(sa[k].r / sa[k].t * 100)}% (${sa[k].r}/${sa[k].t})`)));
+  if (!Object.keys(sa).length) sub.appendChild(el("p", "Answer some questions to see accuracy.", "mut"));
+  const ca = {};
+  Q.forEach(q => { if (q.tries) { const key = q.sub + " › " + chOf(q); const o = ca[key] || (ca[key] = {t: 0, r: 0}); o.t += q.tries; o.r += q.right || 0; } });
+  const weak = $("weakCh"); weak.innerHTML = "";
+  Object.keys(ca).map(k => ({k, pct: Math.round(ca[k].r / ca[k].t * 100), t: ca[k].t}))
+    .sort((a, b) => a.pct - b.pct).slice(0, 5)
+    .forEach(x => weak.appendChild(el("div", `${x.k}: ${x.pct}% (${x.t} tries)`)));
+  if (!weak.childNodes.length) weak.appendChild(el("p", "No data yet.", "mut"));
+}
+
+// ---------- Wrong questions list ----------
+function renderWrong() {
+  const list = Q.filter(q => q.wrong === 1);
+  $("wrongCount").textContent = `${list.length} wrong question(s)`;
+  const box = $("wrongList"); box.innerHTML = "";
+  if (!list.length) { box.appendChild(el("p", "No wrong questions. 🎉", "mut")); return; }
+  list.forEach(q => {
+    const card = el("div", "", "card");
+    card.appendChild(el("div", `${q.sub} › ${chOf(q)}`, "mut"));
+    card.appendChild(el("div", q.question));
+    [q.a, q.b, q.c, q.d].forEach((t, j) => {
+      const tag = j === q.ans ? "✅ " : j === q.picked ? "❌ " : "";
+      card.appendChild(el("div", tag + t));
+    });
+    card.appendChild(el("div", q.picked === undefined
+      ? "✅ = correct answer. Your answer was not recorded."
+      : "✅ = correct answer · ❌ = your answer", "mut"));
+    box.appendChild(card);
+  });
+}
+$("wrongPractice").onclick = () => startPractice("rev");
+
+// ---------- Routine, weekly plan and alarms ----------
+let rt = JSON.parse(localStorage.getItem("proutine") || '{"daily":[],"week":{}}');
+let alarms = JSON.parse(localStorage.getItem("palarms") || "[]");
+let doneMap = JSON.parse(localStorage.getItem("pdone") || "{}");
+const DAY_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAY_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const saveRt = () => localStorage.setItem("proutine", JSON.stringify(rt));
+const saveAl = () => localStorage.setItem("palarms", JSON.stringify(alarms));
+const saveDone = () => localStorage.setItem("pdone", JSON.stringify(doneMap));
+let newDays = [1,2,3,4,5,6,0];
+
+function renderRoutine() {
+  const now = new Date();
+  $("rtDate").textContent = now.toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  const dm = doneMap[today()] || {};
+  const daily = $("rtDaily"); daily.innerHTML = "";
+  if (!rt.daily.length) daily.appendChild(el("p", "No routine items yet. Add one below.", "mut"));
+  rt.daily.slice().sort((a, b) => a.t.localeCompare(b.t)).forEach((item) => {
+    const i = rt.daily.indexOf(item);
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!dm[i];
+    cb.onchange = () => { doneMap[today()] = doneMap[today()] || {}; doneMap[today()][i] = cb.checked; saveDone(); };
+    const line = el("div", `${item.t}  ${item.x}`, "");
+    line.style.textDecoration = dm[i] ? "line-through" : "none";
+    const wrap = el("label", "", "row"); wrap.append(cb, line);
+    wrap.appendChild(el("button", "🗑", "ghost", () => { rt.daily.splice(i, 1); saveRt(); renderRoutine(); }));
+    daily.appendChild(wrap);
+  });
+  const wk = $("rtWeek"); wk.innerHTML = "";
+  DAY_LONG.forEach((name, d) => {
+    const inp = document.createElement("input");
+    inp.value = rt.week[d] || ""; inp.placeholder = "What do you do on " + name + "?";
+    inp.style.cssText = "width:100%;margin:2px 0 8px";
+    inp.onchange = () => { rt.week[d] = inp.value.trim(); saveRt(); };
+    wk.appendChild(el("div", name, "mut")); wk.appendChild(inp);
+  });
+  const dd = $("alDays"); dd.innerHTML = "";
+  DAY_SHORT.forEach((n, d) => {
+    const l = el("label", n + " "); const c = document.createElement("input"); c.type = "checkbox";
+    c.checked = newDays.includes(d); c.onchange = () => { newDays = c.checked ? [...newDays, d] : newDays.filter(x => x !== d); };
+    l.prepend(c); l.style.marginRight = "8px"; dd.appendChild(l);
+  });
+  const al = $("alList"); al.innerHTML = "";
+  if (!alarms.length) al.appendChild(el("p", "No alarms yet.", "mut"));
+  alarms.forEach((a, i) => {
+    const card = el("div", "", "card");
+    card.appendChild(row(el("b", `${a.t}  ${a.label || "Alarm"}`), el("span", a.days.length === 7 ? "Every day" : a.days.map(d => DAY_SHORT[d]).join(" "), "mut")));
+    card.appendChild(el("div", `Sound: ${a.snd}`, "mut"));
+    const on = document.createElement("input"); on.type = "checkbox"; on.checked = a.on;
+    on.onchange = () => { a.on = on.checked; saveAl(); };
+    const lab = el("label", " On"); lab.prepend(on); card.appendChild(lab);
+    card.appendChild(el("button", "▶ Test", "ghost", () => playTone(a.snd, 1)));
+    card.appendChild(el("button", "🗑 Delete", "ghost", () => { alarms.splice(i, 1); saveAl(); renderRoutine(); }));
+    al.appendChild(card);
+  });
+}
+$("rtAdd").onclick = () => {
+  const t = $("rtTime").value, x = $("rtTxt").value.trim();
+  if (!t || !x) return;
+  rt.daily.push({t, x}); saveRt(); $("rtTxt").value = ""; renderRoutine();
+};
+$("alAdd").onclick = () => {
+  const t = $("alTime").value;
+  if (!t || !newDays.length) return;
+  alarms.push({t, label: $("alLabel").value.trim(), days: [...newDays].sort(), snd: $("alSnd").value, on: true});
+  saveAl(); $("alLabel").value = ""; renderRoutine();
+};
+
+// Alarm sounds, made with the phone's own audio (no song files)
+let alCtx = null;
+function playTone(kind, times) {
+  alCtx = alCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const seq = {beep: [880, 880, 880], chime: [523, 659, 784], alarm: [1000, 700, 1000, 700], bell: [1200]}[kind] || [880];
+  const t0 = alCtx.currentTime;
+  for (let r = 0; r < times; r++) {
+    seq.forEach((f, k) => {
+      const o = alCtx.createOscillator(), g = alCtx.createGain();
+      o.type = kind === "alarm" ? "square" : "sine"; o.frequency.value = f;
+      const st = t0 + r * 1.6 + k * 0.35;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.3, st + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.3);
+      o.connect(g); g.connect(alCtx.destination); o.start(st); o.stop(st + 0.32);
+    });
+  }
+}
+let ringTimer = null;
+function ringAlarm(a) {
+  playTone(a.snd, 1);
+  ringTimer = setInterval(() => playTone(a.snd, 1), 2000);
+  const box = $("alarmBox"); box.innerHTML = "";
+  const card = el("div", `⏰ ${a.t} ${a.label || "Alarm"}`, "card");
+  card.style.border = "2px solid var(--bad)";
+  card.appendChild(el("button", "⏹ Stop alarm", "", () => { clearInterval(ringTimer); ringTimer = null; box.innerHTML = ""; }));
+  box.appendChild(card);
+}
+let lastRing = "";
+setInterval(() => {
+  const n = new Date();
+  const hm = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+  const key = today() + hm;
+  if (key === lastRing) return;
+  alarms.forEach(a => {
+    if (a.on && a.t === hm && a.days.includes(n.getDay())) { lastRing = key; ringAlarm(a); }
+  });
+}, 15000);
+
+// ---------- Settings ----------
+function applySettings() {
+  document.body.style.fontSize = S.fs + "px";
+  document.documentElement.setAttribute("data-theme", S.dark ? "dark" : "light");
+  document.documentElement.style.filter = S.bw ? "grayscale(1)" : "";
+  $("clock").style.display = S.clock ? "" : "none";
+  if (!cdLeft) $("cdDisp").textContent = fmt(S.cd * 60);
+  $("cdMin").value = S.cd;
+  localStorage.setItem("pset", JSON.stringify(S));
+}
+function initSettings() {
+  $("setNeg").value = String(S.neg);
+  $("setTc").value = String(S.tc);
+  $("setTimer").checked = S.timer;
+  $("setCdMin").value = String(S.cd);
+  $("setFs").value = String(S.fs);
+  $("setClock").checked = S.clock;
+  $("setDark").checked = S.dark;
+  $("setNeg").onchange = e => { S.neg = Number(e.target.value); applySettings(); };
+  $("setTc").onchange = e => { S.tc = Number(e.target.value); applySettings(); };
+  $("setTimer").onchange = e => { S.timer = e.target.checked; applySettings(); };
+  $("setCdMin").onchange = e => { S.cd = Number(e.target.value); applySettings(); };
+  $("setFs").onchange = e => { S.fs = Number(e.target.value); applySettings(); };
+  $("setClock").onchange = e => { S.clock = e.target.checked; applySettings(); };
+  $("setDark").onchange = e => { S.dark = e.target.checked; applySettings(); };
+  $("setBw").checked = !!S.bw;
+  $("setBw").onchange = e => { S.bw = e.target.checked; applySettings(); };
+  applySettings();
+}
+
+// ---------- Events ----------
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.go));
+$("bMix").onclick = () => startPractice("prac");
+$("bMixTest").onclick = () => startTestSetup(null, null);
+$("sPrac").onclick = () => startPractice("prac", scope.sub, null);
+$("sTest").onclick = () => startTestSetup(scope.sub, null);
+$("tOn").onclick = startFromSetup;
+["sCount", "sMark", "sMin", "sTiming"].forEach(id => $(id).addEventListener("change", syncSetup));
+$("sCountC").addEventListener("input", clampCount);
+$("tBack").onclick = () => { setNav("home"); renderHome(); show("s-home"); };
+$("qBack").onclick = () => { stopTimer(); test = null; setNav("home"); renderHome(); show("s-home"); };
+$("rHome").onclick = () => { setNav("home"); renderHome(); show("s-home"); };
+$("bmBtn").onclick = () => {
+  const q = test ? test.list[test.i] : cur;
+  if (!q) return;
+  q.bm = q.bm ? 0 : 1;
+  write([q], "put"); updateBm(q);
+};
+$("bImp").onclick = () => $("fileCsv").click();
+$("fileCsv").onchange = async e => {
+  const f = e.target.files[0];
+  if (f) { msg("impMsg", "⏳ Adding..."); try { await importCSV(f); } catch (err) { msg("impMsg", "❌ " + err.message); } }
+  e.target.value = "";
+};
+$("bBak").onclick = backup;
+$("bRes").onclick = () => $("fileRes").click();
+$("fileRes").onchange = async e => {
+  const f = e.target.files[0];
+  if (f) { try { await restore(f); } catch (err) { msg("bkMsg", "❌ This backup file is not valid."); } }
+  e.target.value = "";
+};
+$("bReset").onclick = async () => {
+  if (!resetArmed) {
+    resetArmed = true;
+    msg("bkMsg", "⚠️ Tap 🔄 again to confirm. Wrong answers and saved questions are kept.");
+    setTimeout(() => { resetArmed = false; }, 8000);
+    return;
+  }
+  resetArmed = false;
+  Q.forEach(q => { q.asked = 0; });
+  await write(Q, "put");
+  renderHome();
+  msg("bkMsg", "🔄 Reset done.");
+};
+
+
+(async function init() {
+  try {
+    db = await new Promise((res, rej) => {
+      const r = indexedDB.open(DB, 1);
+      r.onupgradeneeded = () => {
+        const s = r.result.createObjectStore(ST, {keyPath: "id", autoIncrement: true});
+        s.createIndex("k", "k", {unique: true});
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    await loadAll();
+    initSettings();
+    renderHome();
+  } catch (err) {
+    msg("sumline", "❌ Could not open the database: " + err.message);
+  }
+})();
+</script>
+</body>
+</html>
