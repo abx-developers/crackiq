@@ -1110,8 +1110,30 @@ function renderFiles() {
   if (!subs.length) box.appendChild(el("p", "No files yet. Upload a CSV from Home.", "mut"));
   subs.forEach(sub => {
     box.appendChild(row(el("b", `${sub}.csv`), el("span", `${counts[sub]} questions`, "mut")));
-    box.appendChild(el("button", "📤 Share", "ghost", () => shareFile(`${sub}.csv`, subjectCSV(sub), "text/csv")));
+    const delBtn = el("button", "🗑️ Delete", "ghost", () => {
+      if (!confirm(`Delete "${sub}.csv" (${counts[sub]} questions)?`)) return;
+      Q = Q.filter(q => q.sub !== sub);
+      if (typeof db !== "undefined" && db) {
+        const tx = db.transaction(ST, "readwrite");
+        const store = tx.objectStore(ST);
+        store.openCursor().onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            if (cursor.value.sub === sub) cursor.delete();
+            cursor.continue();
+          }
+        };
+      }
+      renderFiles();
+    });
+    delBtn.style.color = "#e53935";
+    delBtn.style.borderColor = "#e53935";
+    box.appendChild(row(
+      el("button", "📤 Share", "ghost", () => shareFile(`${sub}.csv`, subjectCSV(sub), "text/csv")),
+      delBtn
+    ));
   });
+  
 }
 $("shareAll").onclick = () => shareFile("crackiq_backup.json", JSON.stringify({q: Q, log: L, set: S}), "application/json");
 
